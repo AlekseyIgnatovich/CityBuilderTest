@@ -5,21 +5,25 @@ using Infrastructure.Adapters;
 using VContainer;
 using VContainer.Unity;
 using MessagePipe;
+using Presentation.Gameplay.Presenters;
+using Presentation.Input;
 using Presentation.Views;
+using UnityEngine;
 using UseCases.Gameplay;
-
 
 public class GameplayInstaller : LifetimeScope
 {
+    [SerializeField] private GameConf _gameConf;
+    
     protected override void Configure(IContainerBuilder builder)
     {
         //1. Включаем MessagePipe
         builder.RegisterMessagePipe();
 
-        // builder.Register<CostFactory>(Lifetime.Singleton);
-
+        builder.RegisterInstance(_gameConf).As<GameConf>();
         
         // 4. Правила сетки
+        builder.Register<IBuildingPrefabFactory, BuildingFactory>(Lifetime.Singleton);
         builder.Register<IGridRules, GridRulesAdapter>(Lifetime.Singleton);
 
         // 5. Use Cases
@@ -37,8 +41,8 @@ public class GameplayInstaller : LifetimeScope
         builder.RegisterComponentInHierarchy<HudView>();
         builder.RegisterComponentInHierarchy<BuildingInfoPanelView>();
         builder.RegisterComponentInHierarchy<InputSystemAdapter>();
-
+        
         // 8. EntryPoint
-        //builder.RegisterEntryPoint<CityBuilderPresenter>(Lifetime.Singleton);
+        builder.RegisterEntryPoint<CityBuilderPresenter>(Lifetime.Singleton);
     }
 }

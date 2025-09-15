@@ -13,8 +13,7 @@ namespace UseCases.Gameplay
         private readonly IPublisher<BuildingPlacedEvent> _placedPublisher;
         private readonly IPublisher<InsufficientGoldEvent> _insufficientPublisher;
         private readonly IGridRules _gridRules;
-
-        // 💰 Стоимость теперь хранится здесь
+        
         private readonly Dictionary<BuildingType, Cost> _costs = new()
         {
             { BuildingType.House, new Cost(50) },

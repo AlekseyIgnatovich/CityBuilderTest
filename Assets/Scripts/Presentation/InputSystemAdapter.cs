@@ -6,7 +6,7 @@ using Domain.Rules;
 using MessagePipe;
 using VContainer;
 
-namespace Infrastructure.Adapters
+namespace Presentation.Input
 {
     /// <summary>
     /// Адаптер ввода: обрабатывает клики мыши и преобразует в события сетки.
@@ -29,7 +29,6 @@ namespace Infrastructure.Adapters
 
         private void OnMoveMouse(InputAction.CallbackContext obj)
         {
-            Debug.LogError("OnMoveMouse");
             var mousepos = GetMousePosition();
             if (mousepos.HasValue && _prevHowerPos != mousepos.Value)
             {
@@ -41,14 +40,15 @@ namespace Infrastructure.Adapters
         private void OnClick(InputAction.CallbackContext ctx)
         {
             var mousepos = GetMousePosition();
-            
-            if(mousepos.HasValue)
+            if (mousepos.HasValue)
+            {
                 _pointerPublisher.Publish(new PointerClickedEvent(mousepos.Value));
+            }
         }
 
-        GridPosition? GetMousePosition()
+        private GridPosition? GetMousePosition()
         {
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            Ray ray = Camera.main.ScreenPointToRay(UnityEngine.Input.mousePosition);
             RaycastHit hit;
             
             if (Physics.Raycast(ray, out hit, Mathf.Infinity))

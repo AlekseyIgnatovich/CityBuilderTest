@@ -15,6 +15,7 @@ using ContractsInterfaces.DomainGameplay;
 using Domain.Gameplay.Models;
 using System.Collections.Generic;
 using Domain.Models;
+using Infrastructure.Adapters;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
@@ -39,12 +40,15 @@ namespace Presentation.Gameplay.Presenters
         private readonly BuildingInfoPanelView _infoPanel;
 
         private readonly IGridRules _gridRules;
+        private readonly GameConf _gameConf;
+        private readonly IBuildingPrefabFactory _buildingFactory;
 
         private readonly CompositeDisposable _disposables = new();
 
         private BuildingType _selectedType = BuildingType.House;
         private BuildingData _selectedBuilding;
         private readonly HashSet<GridPosition> _occupiedCells = new();
+        private readonly Dictionary<GridPosition, GameObject> _visuals = new();
 
         [Inject]
         public CityBuilderPresenter(
@@ -56,6 +60,8 @@ namespace Presentation.Gameplay.Presenters
             //ISubscriber<PointerHoverEvent> pointerHoverSub,
             ISubscriber<BuildingPlacedEvent> placedSub,
             ISubscriber<BuildingRemovedEvent> removedSub,
+            IBuildingPrefabFactory buildingFactory,
+            GameConf gameConf,
 
             GridView gridView,
             HudView hud,
@@ -71,21 +77,27 @@ namespace Presentation.Gameplay.Presenters
             _placedSub = placedSub;
             _removedSub = removedSub;
 
+            _buildingFactory = buildingFactory;
+            _gameConf =  gameConf;
+
             _gridView = gridView;
             _hud = hud;
             _infoPanel = infoPanel;
             _gridRules = gridRules;
         }
 
+        
+        
+        
         public void Start()
         {
             // Инициализация UI
-            var uiDocument = Object.FindObjectOfType<UIDocument>();
-            if (uiDocument != null)
-            {
-                _hud.Initialize(uiDocument.rootVisualElement);
-                _infoPanel.Initialize(uiDocument.rootVisualElement);
-            }
+            // var uiDocument = Object.FindObjectOfType<UIDocument>();
+            // if (uiDocument != null)
+            // {
+            //     _hud.Initialize(uiDocument.rootVisualElement);
+            //     _infoPanel.Initialize(uiDocument.rootVisualElement);
+            // }
 
             // Подписки на события
             SubscribeToEvents();
@@ -116,6 +128,7 @@ namespace Presentation.Gameplay.Presenters
         private void SubscribeToEvents()
         {
             // Клик по карте
+            Debug.LogError("=====SubscribeToEvents");
             _pointerSub.Subscribe(OnPointerClicked).AddTo(_disposables);
             
           
@@ -127,12 +140,8 @@ namespace Presentation.Gameplay.Presenters
             _removedSub.Subscribe(OnBuildingRemoved).AddTo(_disposables);
         }
 
-        
-        
         private void OnPointerClicked(PointerClickedEvent e)
         {
-            Debug.LogError("OnPointerClicked");
-            
             
             if (!e.Position.HasValue) return;
 
@@ -154,11 +163,25 @@ namespace Presentation.Gameplay.Presenters
 
         private void OnBuildingPlaced(BuildingPlacedEvent e)
         {
+            Debug.LogError($"OnBuildingPlaced: {e.Data.Type}");
+            var buildsing = _buildingFactory.Create(e.Data.Type, new Vector3(e.Data.Position.X, e.Data.Position.Y));
+            Debug.LogError($"Штыефешфеув!!Ж {buildsing}!");
+            //var worldPos = _gridView.CellToWorld(e.Data.Position);
+            //var go = _prefabFactory.Create(e.Data.Type, worldPos);
+            _visuals[e.Data.Position] = buildsing;
+            
             _occupiedCells.Add(e.Data.Position);
         }
 
         private void OnBuildingRemoved(BuildingRemovedEvent e)
         {
+            
+            if (_visuals.TryGetValue(e.Position, out var go))
+            {
+                Object.Destroy(go);
+                _visuals.Remove(e.Position);
+            }
+            
             _occupiedCells.Remove(e.Position);
         }
 
@@ -184,6 +207,10 @@ namespace Presentation.Gameplay.Presenters
 
         public void Dispose()
         {
+            foreach (var go in _visuals.Values)
+                if (go != null) Object.Destroy(go);
+            _visuals.Clear();
+            
             _disposables?.Dispose();
         }
     }

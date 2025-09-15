@@ -15,7 +15,7 @@ namespace Presentation.Views
         private Label _goldLabel;
         private Button _saveBtn;
         private Button _loadBtn;
-        private VisualElement _root;
+        [SerializeField] private UIDocument _root;
 
         private readonly ISubscriber<GoldUpdatedEvent> _subscriber;
         private readonly IPublisher<SaveCompletedEvent> _savePublisher;
@@ -31,12 +31,26 @@ namespace Presentation.Views
             _loadPublisher = loadPublisher;
         }
 
-        public void Initialize(VisualElement root)
+        public void Initialize()
         {
-            _root = root;
-            _goldLabel = root.Q<Label>("gold-label");
-            _saveBtn = root.Q<Button>("save-btn");
-            _loadBtn = root.Q<Button>("load-btn");
+
+            // Найти корневой VisualElement (он один, без имени, но с нужным layout)
+            var container = _root.rootVisualElement.Q<VisualElement>(); // первый <ui:VisualElement>
+
+            if (container == null)
+            {
+                Debug.LogError("HudView: не найден корневой VisualElement в UXML");
+                return;
+            }
+
+            // Найти элементы по name
+            _goldLabel = container.Q<Label>("gold-label");
+            _saveBtn = container.Q<Button>("save-btn");
+            _loadBtn = container.Q<Button>("load-btn");
+
+            if (_goldLabel == null) Debug.LogError("Не найден gold-label");
+            if (_saveBtn == null) Debug.LogError("Не найден save-btn");
+            if (_loadBtn == null) Debug.LogError("Не найден load-btn");
 
             // ✅ Правильно: используем инжектированные паблишеры
             _saveBtn.clicked += () => _savePublisher.Publish(new SaveCompletedEvent());

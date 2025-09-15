@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15c08730ba01d424da7d93c42272c3f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _root: {fileID: 488741181}
 --- !u!114 &488741181
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,7 +164,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PanelSettings: {fileID: 11400000, guid: a60587081089f46ecb0eb6011ea8a5f7, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: e12b518b77764439fbcf57040d29822b, type: 3}
   m_SortingOrder: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
@@ -350,6 +351,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca289b3aa15a14507ac73cfcb62d0e05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _root: {fileID: 548542945}
 --- !u!114 &548542945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -547,6 +549,7 @@ MonoBehaviour:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
+  _gameConf: {fileID: 11400000, guid: 97b1e5b70fc2449e4be7057fb6ac3c64, type: 2}
 --- !u!4 &1557980384
 Transform:
   m_ObjectHideFlags: 0

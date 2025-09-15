@@ -9,10 +9,11 @@ namespace Presentation.Views
         private VisualElement _panel;
         private Label _levelLabel;
         private Button _upgradeBtn, _moveBtn, _deleteBtn;
+        [SerializeField] private UIDocument _root;
 
-        public void Initialize(VisualElement root)
+        public void Initialize()
         {
-            _panel = root.Q<VisualElement>("building-info");
+            _panel = _root.rootVisualElement.Q<VisualElement>("building-info");
             _levelLabel = _panel.Q<Label>("level");
             _upgradeBtn = _panel.Q<Button>("upgrade");
             _moveBtn = _panel.Q<Button>("move");

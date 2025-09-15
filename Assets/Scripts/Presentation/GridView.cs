@@ -41,7 +41,7 @@ namespace Presentation.Views
 
         private void OnHoweredCell(PointerHoverEvent e)
         {
-            Debug.LogError("OnPointerClicked");
+//            Debug.LogError("OnPointerClicked");
             if (_hoveredCell != null)
             {
                 _hoveredCell.DefaultColor();

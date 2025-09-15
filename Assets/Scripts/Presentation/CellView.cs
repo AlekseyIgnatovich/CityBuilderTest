@@ -19,22 +19,17 @@ public class CellView : MonoBehaviour
     
     public void DefaultColor()
     {
-        Debug.LogError("DefaultColor");
-
         _sprite.color = _defaultColor;
     }
     
     public void Highlight()
     {
-        Debug.LogError("Highlight");
         _sprite.color = _validColor;
     }
     
     
     public void InvalidColor()
     {
-        Debug.LogError("InvalidColor");
-
         _sprite.color = _invalidColor;
     }
 }
