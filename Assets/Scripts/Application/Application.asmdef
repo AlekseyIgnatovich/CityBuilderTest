@@ -2,7 +2,10 @@
     "name": "Application",
     "rootNamespace": "",
     "references": [
-        "Unsoorted"
+        "Unsoorted",
+        "UniTask",
+        "MessagePipe",
+        "Domain"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

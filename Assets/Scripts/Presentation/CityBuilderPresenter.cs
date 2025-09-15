@@ -40,11 +40,8 @@ public class CityBuilderPresenter : IStartable, IDisposable
 
     public void Start()
     {
-        // 🔥 Ручная подписка
         _placedSub.Subscribe(OnBuildingPlaced).AddTo(_disposables);
         _goldSub.Subscribe(OnGoldUpdated).AddTo(_disposables);
-
-        Debug.Log("✅ Presenter запущен, подписки активны");
     }
 
     private void OnBuildingPlaced(BuildingPlacedEvent e)

@@ -12,9 +12,7 @@ namespace Application.UseCases
         private readonly IPublisher<BuildingRemovedEvent> _removePub;
         private readonly IPublisher<BuildingPlacedEvent> _placePub;
 
-        public MoveBuildingUseCase(
-            IPublisher<BuildingRemovedEvent> removePub,
-            IPublisher<BuildingPlacedEvent> placePub)
+        public MoveBuildingUseCase(IPublisher<BuildingRemovedEvent> removePub, IPublisher<BuildingPlacedEvent> placePub)
         {
             _removePub = removePub;
             _placePub = placePub;
