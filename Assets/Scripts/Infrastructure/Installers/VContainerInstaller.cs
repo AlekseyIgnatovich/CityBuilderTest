@@ -5,7 +5,7 @@ using Application.UseCases;
 using MessagePipe;
 // using Presentation.Presenters;
 using Infrastructure.Adapters;
-
+/*
 public class VContainerInstaller : IInitializable
 {
     private readonly CityBuilderPresenter _presenter;
@@ -19,4 +19,4 @@ public class VContainerInstaller : IInitializable
     {
        //_presenter.StartPresenting();
     }
-}
+}*/

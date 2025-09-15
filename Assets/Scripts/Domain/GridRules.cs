@@ -4,9 +4,9 @@ using Domain.Models;
 
 namespace Domain.Rules
 {
-    public static class GridRules
+    public static class GridRules//ToDo: инъекция вместо константы
     {
-        public const int Width = 32;
+        public const int Width = 32; 
         public const int Height = 32;
 
         public static bool IsWithinBounds(GridPosition pos) =>

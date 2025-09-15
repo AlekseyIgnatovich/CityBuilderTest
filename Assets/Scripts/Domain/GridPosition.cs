@@ -7,21 +7,10 @@ namespace Domain.Gameplay.Models
     /// </summary>
     public readonly struct GridPosition : IEquatable<GridPosition>
     {
-        /// <summary>
-        /// Координата X.
-        /// </summary>
+    
         public int X { get; }
-
-        /// <summary>
-        /// Координата Y.
-        /// </summary>
         public int Y { get; }
 
-        /// <summary>
-        /// Создает новую позицию.
-        /// </summary>
-        /// <param name="x">X координата.</param>
-        /// <param name="y">Y координата.</param>
         public GridPosition(int x, int y) => (X, Y) = (x, y);
 
         public bool Equals(GridPosition other) => X == other.X && Y == other.Y;

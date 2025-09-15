@@ -33,11 +33,12 @@ public class GameplayInstaller : LifetimeScope
         builder.Register<SaveLoadService>(Lifetime.Singleton);
 
         // 7. UI Components (MonoBehaviour в сцене)
+        builder.RegisterComponentInHierarchy<GridView>();
         builder.RegisterComponentInHierarchy<HudView>();
         builder.RegisterComponentInHierarchy<BuildingInfoPanelView>();
         builder.RegisterComponentInHierarchy<InputSystemAdapter>();
 
         // 8. EntryPoint
-        builder.RegisterEntryPoint<CityBuilderPresenter>(Lifetime.Singleton);
+        //builder.RegisterEntryPoint<CityBuilderPresenter>(Lifetime.Singleton);
     }
 }
