@@ -150,15 +150,22 @@ namespace Presentation.Gameplay.Presenters
             {
                 if (e.up)
                 {
-                    Debug.LogError($"+++++++++++++++Move building to {position}");
-                    _moveBuildingUseCase.Execute(_selectedBuilding, position, _occupiedCells);
-                    _selectedBuilding = null;
-                    
-//                _infoPanel.Hide();
-                }
-                else
-                {
+                    if (_moveBuildingUseCase.Execute(_selectedBuilding, position, _occupiedCells))
+                    {
+                        Debug.LogError($"+++++++++++++++Move building to {position}");
+                        _selectedVisual.transform.position = new Vector3(_selectedBuilding.Position.X, _selectedBuilding.Position.Y, _selectedVisual.transform.position.z);
+                    }
+                    else
+                    {
+                        Debug.LogError($"+++++++++++++++RESET building to {position}");
+                        // _selectedVisual.transform.position = new Vector3(position.X, position.Y, _selectedVisual.transform.position.z);
+                        _selectedVisual.transform.position = new Vector3(_selectedBuilding.Position.X, _selectedBuilding.Position.Y, _selectedVisual.transform.position.z);
 
+                    }
+
+                    _selectedBuilding = null;
+
+//                _infoPanel.Hide();
                 }
 
                 return;
