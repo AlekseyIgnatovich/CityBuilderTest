@@ -1,6 +1,4 @@
-using Domain.Models;
 using Application.Events;
-using Domain.Gameplay.Models;
 using MessagePipe;
 
 namespace Application.UseCases
@@ -8,15 +6,17 @@ namespace Application.UseCases
     public class RemoveBuildingUseCase
     {
         private readonly IPublisher<BuildingRemovedEvent> _publisher;
-
-        public RemoveBuildingUseCase(IPublisher<BuildingRemovedEvent> publisher)
+       
+        public RemoveBuildingUseCase(IPublisher<BuildingRemovedEvent> publisher,  
+            ISubscriber<RemoveBuildingUseCaseDTO> tdoSubscriber)
         {
             _publisher = publisher;
+            tdoSubscriber.Subscribe(Execute);
         }
 
-        public void Execute(GridPosition position)
+        private void Execute(RemoveBuildingUseCaseDTO data)
         {
-            _publisher.Publish(new BuildingRemovedEvent(position));
+            _publisher.Publish(new BuildingRemovedEvent(data.position));
         }
     }
 }

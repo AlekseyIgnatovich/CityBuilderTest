@@ -13,8 +13,8 @@ using ContractsInterfaces.DomainGameplay;
 using Domain.Gameplay.Models;
 using System.Collections.Generic;
 using System.Linq;
-using Application.UseCases;
 using Domain.Models;
+using Domain.Rules;
 using Infrastructure.Adapters;
 using Object = UnityEngine.Object;
 
@@ -32,8 +32,10 @@ namespace Presentation.Gameplay.Presenters
         [Inject] private readonly ISubscriber<LoadCalledEvent> _loadCalledEvent;
         [Inject] private readonly ISubscriber<SaveCalledEvent> _saveCalledEvent;
         
-        private readonly PlaceBuildingUseCase _placeUseCase;
-        private readonly MoveBuildingUseCase _moveBuildingUseCase;
+        //private readonly PlaceBuildingUseCase _placeUseCase;
+        private readonly IPublisher<PlaceBuildingUseCaseDTO> _placeBuildingUseCase;
+
+        private readonly IPublisher<MoveBuildingUseCaseDTO> _moveBuildingUseCase;
         private readonly OccupiedCellsService _occupiedCells;
 
         private readonly ISubscriber<PointerClickedEvent> _pointerSub;
@@ -41,8 +43,6 @@ namespace Presentation.Gameplay.Presenters
         private readonly ISubscriber<BuildingPlacedEvent> _placedSub;
         private readonly ISubscriber<BuildingRemovedEvent> _removedSub;
         
-
-
         private readonly IBuildingPrefabFactory _buildingFactory;
 
         private readonly CompositeDisposable _disposables = new();
@@ -55,7 +55,8 @@ namespace Presentation.Gameplay.Presenters
         [Inject]
         public CityBuilderPresenter(
             PlaceBuildingUseCase placeUseCase,
-            MoveBuildingUseCase moveBuildingUseCase,
+            IPublisher<PlaceBuildingUseCaseDTO> placeBuildingUseCase,
+            IPublisher<MoveBuildingUseCaseDTO> moveBuildingUseCase,
            
             OccupiedCellsService occupiedCells,
 
@@ -71,7 +72,7 @@ namespace Presentation.Gameplay.Presenters
             BuildingInfoPanelView infoPanel,
             IGridRules gridRules)
         {
-            _placeUseCase = placeUseCase;
+            _placeBuildingUseCase = placeBuildingUseCase;
             _moveBuildingUseCase = moveBuildingUseCase;
 
             _occupiedCells = occupiedCells;
@@ -140,12 +141,12 @@ namespace Presentation.Gameplay.Presenters
             }
         }
         
-        private void OnPointerClicked(PointerClickedEvent e)
+        private void OnPointerClicked(PointerClickedEvent сlickedEvent)
         {
-            if (!e.Position.HasValue) return;
+            if (!сlickedEvent.Position.HasValue) return;
 
-            var position = e.Position.Value;
-            if (_selectedBuilding == null && _visuals.ContainsKey(position) && !e.up)
+            var position = сlickedEvent.Position.Value;
+            if (_selectedBuilding == null && _visuals.ContainsKey(position) && !сlickedEvent.up)
             {
                 var data = _economy.GetBuildings().FirstOrDefault(b => b.Position == position);
                 EnterMoveMode(data, _visuals[position]);
@@ -155,31 +156,21 @@ namespace Presentation.Gameplay.Presenters
             // Режим перемещения
             if (_selectedBuilding != null)
             {
-                if (e.up)
+                if (сlickedEvent.up)
                 {
-                    if (_moveBuildingUseCase.Execute(_selectedBuilding, position, _occupiedCells.OccupiedCells))
-                    {
-                        Debug.LogError($"+++++++++++++++Move building to {position}");
-                        _selectedVisual.transform.position = new Vector3(_selectedBuilding.Position.X, _selectedBuilding.Position.Y, _selectedVisual.transform.position.z);
-                    }
-                    else
-                    {
-                        Debug.LogError($"+++++++++++++++RESET building to {position}");
-                        // _selectedVisual.transform.position = new Vector3(position.X, position.Y, _selectedVisual.transform.position.z);
-                        _selectedVisual.transform.position = new Vector3(_selectedBuilding.Position.X, _selectedBuilding.Position.Y, _selectedVisual.transform.position.z);
-                    }
-
+                    _moveBuildingUseCase.Publish(new MoveBuildingUseCaseDTO(_selectedBuilding, position, _occupiedCells.OccupiedCells));
+                    _selectedVisual.transform.position = new Vector3(position.X, position.Y, _selectedVisual.transform.position.z);
                     _selectedBuilding = null;
-
-//                _infoPanel.Hide();
                 }
 
                 return;
             }
 
             // Обычная постройка
-            if(!e.up)
-                _ = _placeUseCase.Execute(_selectedType, position, _economy.GetGold());
+            if (!сlickedEvent.up)
+            {
+                _placeBuildingUseCase.Publish(new PlaceBuildingUseCaseDTO(_selectedType, position, _economy.GetGold()));
+            }
         }
         
         private void EnterMoveMode(BuildingData data, GameObject visual)
@@ -194,12 +185,7 @@ namespace Presentation.Gameplay.Presenters
         {
             _selectedVisual = null;
             _selectedBuilding = null;
-            // _selectedBuildingData = null;
-            // _selectedVisual = null;
-            // _ghostView.Hide();
-            Debug.LogError("Exit move mode");
         }
-        
         
         private void OnBuildingPlaced(BuildingPlacedEvent e)
         {

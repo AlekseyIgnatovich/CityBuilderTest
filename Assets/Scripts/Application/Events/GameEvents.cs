@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Domain.Gameplay.Models;
 using Domain.Models;
@@ -17,4 +18,9 @@ namespace Application.Events
     public record LoadCalledEvent;
     public record SaveCompletedEvent;
     public record LoadCompletedEvent;
+
+    public record PlaceBuildingUseCaseDTO(BuildingType type, GridPosition position, int currentGold);
+    public record RemoveBuildingUseCaseDTO(GridPosition position);
+    public record UpgradeBuildingUseCaseDTO(BuildingType type, GridPosition position);
+    public record MoveBuildingUseCaseDTO(BuildingData data, GridPosition newPosition, HashSet<GridPosition> occupied);
 }
