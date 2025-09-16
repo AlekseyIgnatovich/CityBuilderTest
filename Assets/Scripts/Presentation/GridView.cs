@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.Events;
+using Application.Services;
 using UnityEngine;
 using Domain.Rules;
 using MessagePipe;
@@ -20,6 +21,7 @@ namespace Presentation.Views
         private SpriteRenderer _highlightRenderer;
         
         [Inject] private ISubscriber<PointerHoverEvent> _pointerHoverSub;
+        [Inject] private OccupiedCellsService _occupiedCells;
         
         private void Awake()
         {
@@ -30,7 +32,7 @@ namespace Presentation.Views
         {
             if (_pointerHoverSub != null)
             {
-                _pointerHoverSub.Subscribe(OnHoweredCell);
+                _pointerHoverSub.Subscribe(OnHoveredCell);
             }
             else
             {
@@ -38,17 +40,24 @@ namespace Presentation.Views
             }
         }
 
-        private void OnHoweredCell(PointerHoverEvent e)
+        private void OnHoveredCell(PointerHoverEvent e)
         {
             if (_hoveredCell != null)
             {
                 _hoveredCell.DefaultColor();
             }
-            
+
             _hoveredCell = _cells[e.GridPosition.Value.X, e.GridPosition.Value.Y];
-            _hoveredCell.Highlight();
+            if (_occupiedCells.OccupiedCells.Contains(e.GridPosition.Value))
+            {
+                _hoveredCell.InvalidColor();
+            }
+            else
+            {
+                _hoveredCell.Highlight();
+            }
         }
-        
+
         /// <summary>
         /// Создаёт визуальную сетку из спрайтов.
         /// </summary>

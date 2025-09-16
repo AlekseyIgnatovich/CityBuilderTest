@@ -30,6 +30,7 @@ namespace Presentation.Gameplay.Presenters
         private readonly MoveBuildingUseCase _moveBuildingUseCase;
         private readonly EconomyService _economy;
         private readonly SaveLoadService _saveLoad;
+        private readonly OccupiedCellsService _occupiedCells;
 
         private readonly ISubscriber<PointerClickedEvent> _pointerSub;
         private readonly ISubscriber<PointerHoverEvent> _pointerMoveSub;
@@ -49,15 +50,15 @@ namespace Presentation.Gameplay.Presenters
         private BuildingType _selectedType = BuildingType.House;
         private BuildingData _selectedBuilding;
         private GameObject _selectedVisual;
-        private readonly HashSet<GridPosition> _occupiedCells = new();
         private readonly Dictionary<GridPosition, GameObject> _visuals = new();
-
+        
         [Inject]
         public CityBuilderPresenter(
             PlaceBuildingUseCase placeUseCase,
             MoveBuildingUseCase moveBuildingUseCase,
             EconomyService economy,
             SaveLoadService saveLoad,
+            OccupiedCellsService occupiedCells,
 
             ISubscriber<PointerClickedEvent> pointerSub,
             ISubscriber<PointerHoverEvent> pointerMoveSub,
@@ -76,6 +77,7 @@ namespace Presentation.Gameplay.Presenters
             _moveBuildingUseCase = moveBuildingUseCase;
             _economy = economy;
             _saveLoad = saveLoad;
+            _occupiedCells = occupiedCells;
 
             _pointerSub = pointerSub;
             _pointerMoveSub = pointerMoveSub;
@@ -91,9 +93,6 @@ namespace Presentation.Gameplay.Presenters
             _infoPanel = infoPanel;
             _gridRules = gridRules;
         }
-
-        
-        
         
         public void Start()
         {
@@ -121,7 +120,7 @@ namespace Presentation.Gameplay.Presenters
             // Восстановление занятых клеток
             foreach (var building in _economy.GetBuildings())
             {
-                _occupiedCells.Add(building.Position);
+                _occupiedCells.OccupiedCells.Add(building.Position);
             }
         }
 
@@ -150,7 +149,7 @@ namespace Presentation.Gameplay.Presenters
             {
                 if (e.up)
                 {
-                    if (_moveBuildingUseCase.Execute(_selectedBuilding, position, _occupiedCells))
+                    if (_moveBuildingUseCase.Execute(_selectedBuilding, position, _occupiedCells.OccupiedCells))
                     {
                         Debug.LogError($"+++++++++++++++Move building to {position}");
                         _selectedVisual.transform.position = new Vector3(_selectedBuilding.Position.X, _selectedBuilding.Position.Y, _selectedVisual.transform.position.z);
@@ -160,7 +159,6 @@ namespace Presentation.Gameplay.Presenters
                         Debug.LogError($"+++++++++++++++RESET building to {position}");
                         // _selectedVisual.transform.position = new Vector3(position.X, position.Y, _selectedVisual.transform.position.z);
                         _selectedVisual.transform.position = new Vector3(_selectedBuilding.Position.X, _selectedBuilding.Position.Y, _selectedVisual.transform.position.z);
-
                     }
 
                     _selectedBuilding = null;
@@ -204,7 +202,7 @@ namespace Presentation.Gameplay.Presenters
             //var go = _prefabFactory.Create(e.Data.Type, worldPos);
             _visuals[e.Data.Position] = buildsing;
             
-            _occupiedCells.Add(e.Data.Position);
+            _occupiedCells.OccupiedCells.Add(e.Data.Position);
         }
 
         private void OnBuildingRemoved(BuildingRemovedEvent e)
@@ -215,9 +213,9 @@ namespace Presentation.Gameplay.Presenters
                 _visuals.Remove(e.Position);
             }
             
-            _occupiedCells.Remove(e.Position);
+            _occupiedCells.OccupiedCells.Remove(e.Position);
         }
-
+        
         public void Dispose()
         {
             foreach (var go in _visuals.Values)

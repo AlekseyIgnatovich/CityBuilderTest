@@ -27,7 +27,6 @@ public class CellView : MonoBehaviour
         _sprite.color = _validColor;
     }
     
-    
     public void InvalidColor()
     {
         _sprite.color = _invalidColor;

@@ -31,6 +31,7 @@ public class GameplayInstaller : LifetimeScope
 
         builder.Register<EconomyService>(Lifetime.Singleton);
         builder.Register<SaveLoadService>(Lifetime.Singleton);
+        builder.Register<OccupiedCellsService>(Lifetime.Singleton);
 
         builder.RegisterComponentInHierarchy<GridView>();
         builder.RegisterComponentInHierarchy<HudView>();
