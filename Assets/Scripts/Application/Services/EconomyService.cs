@@ -51,8 +51,6 @@ namespace Application.Services
             _placedSub.Subscribe(PlaceBuilding).AddTo(_disposables);
             _removedSub.Subscribe(e => _buildings.RemoveAll(b => b.Position == e.Position)).AddTo(_disposables);
             _upgradedSub.Subscribe(e => { }).AddTo(_disposables);
-
-            //StartIncomeLoop();
         }
 
         private void PlaceBuilding(BuildingPlacedEvent e)
@@ -60,8 +58,6 @@ namespace Application.Services
             _buildings.Add(e.Data);
             
             _gold -= e.Cost;
-            Debug.LogError($"TryBuy: {_gold}, Income: -{e.Cost}");
-
             _goldPub.Publish(new GoldUpdatedEvent(_gold));
         }
 
@@ -74,7 +70,6 @@ namespace Application.Services
                     income += BuildingUpgradeRules.GetIncome(b.Type, b.Level);
 
                 _gold += income;
-                Debug.LogError($"Tick Gold: {_gold}");
 
                 _goldPub.Publish(new GoldUpdatedEvent(_gold));
 
@@ -82,33 +77,10 @@ namespace Application.Services
             }
         }
 
-        /*public void StartIncomeLoop()
-        {
-            Observable.EveryUpdate()
-                .Subscribe(_ =>
-                {
-                    var income = 0;
-                    foreach (var building in _buildings)
-                    {
-                        income += BuildingUpgradeRules.GetIncome(building.Type, building.Level);
-                    }
-
-                    _gold += income;
-                    Debug.LogError($"PublishGold: {_gold}  {income}");
-
-                    _goldPub.Publish(new GoldUpdatedEvent(_gold));
-                })
-                .AddTo(_disposables);
-        }*/
-        
-        
         public int GetGold()
         {
-            Debug.LogError($"GetGold: {_gold}");
-            
             return _gold;
         }
-        
 
         public IReadOnlyList<BuildingData> GetBuildings() => _buildings;
 

@@ -29,6 +29,9 @@ namespace Presentation.Gameplay.Presenters
         [Inject] private readonly Application.Services.EconomyService _economy;
         [Inject] private readonly SaveLoadService _saveLoad;
 
+        [Inject] private readonly ISubscriber<LoadCalledEvent> _loadCalledEvent;
+        [Inject] private readonly ISubscriber<SaveCalledEvent> _saveCalledEvent;
+        
         private readonly PlaceBuildingUseCase _placeUseCase;
         private readonly MoveBuildingUseCase _moveBuildingUseCase;
         private readonly OccupiedCellsService _occupiedCells;
@@ -37,6 +40,8 @@ namespace Presentation.Gameplay.Presenters
         private readonly ISubscriber<PointerHoverEvent> _pointerMoveSub;
         private readonly ISubscriber<BuildingPlacedEvent> _placedSub;
         private readonly ISubscriber<BuildingRemovedEvent> _removedSub;
+        
+
 
         private readonly IBuildingPrefabFactory _buildingFactory;
 
@@ -86,18 +91,45 @@ namespace Presentation.Gameplay.Presenters
             _placedSub.Subscribe(OnBuildingPlaced).AddTo(_disposables);
             _removedSub.Subscribe(OnBuildingRemoved).AddTo(_disposables);
 
-            _ = LoadStateAsync();
+            _loadCalledEvent.Subscribe(LoadState);
+            _saveCalledEvent.Subscribe(SaveState);
+            
+            LoadState(null);
         }
 
-        private async UniTask LoadStateAsync()
+        private void LoadState(LoadCalledEvent e)
         {
-            await _saveLoad.Load();
+            Debug.LogError($"LoadState: ");
+
+            // foreach (var item in _visuals)
+            // {
+            //     GameObject.Destroy(item.Value);
+            // }
+            // _visuals.Clear();
+            
+            _saveLoad.Load();
 
             // Восстановление занятых клеток
             foreach (var building in _economy.GetBuildings())
             {
                 _occupiedCells.OccupiedCells.Add(building.Position);
             }
+        }
+        
+        private void SaveState(SaveCalledEvent e)
+        {
+            SaveStateAsync(e);
+        }
+        
+        private async UniTask SaveStateAsync(SaveCalledEvent e)
+        {
+            await _saveLoad.Save();
+
+            // // Восстановление занятых клеток
+            // foreach (var building in _economy.GetBuildings())
+            // {
+            //     _occupiedCells.OccupiedCells.Add(building.Position);
+            // }
         }
 
         private void OnPointerMoved(PointerHoverEvent e)

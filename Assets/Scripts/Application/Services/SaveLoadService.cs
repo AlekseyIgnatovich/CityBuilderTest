@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using Application.Events;
@@ -64,7 +65,7 @@ namespace Application.Services
         /// <summary>
         /// Асинхронная загрузка состояния.
         /// </summary>
-        public async UniTask Load()
+        public void Load()
         {
             if (!PlayerPrefs.HasKey(SaveKey)) return;
 
@@ -74,7 +75,8 @@ namespace Application.Services
             if (state == null) return;
 
             // Удаляем все текущие здания через события
-            foreach (var building in _economy.GetBuildings())
+            var buildings = _economy.GetBuildings().ToArray();
+            foreach (var building in buildings)
             {
                 _removedPublisher.Publish(new BuildingRemovedEvent(building.Position));
             }

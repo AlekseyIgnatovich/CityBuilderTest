@@ -13,6 +13,8 @@ namespace Application.Events
     public record SpendGoldEvent(int Amount);
     public record InsufficientGoldEvent(int Required, int Available);
     public record GoldUpdatedEvent(int NewAmount);
+    public record SaveCalledEvent;
+    public record LoadCalledEvent;
     public record SaveCompletedEvent;
     public record LoadCompletedEvent;
 }
