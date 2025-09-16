@@ -68,7 +68,6 @@ namespace Application.Services
                     income += BuildingUpgradeRules.GetIncome(b.Type, b.Level);
 
                 _gold += income;
-
                 _goldPub.Publish(new GoldUpdatedEvent(_gold));
 
                 _lastIncomeTime = Time.time;

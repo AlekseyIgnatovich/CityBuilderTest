@@ -19,20 +19,14 @@ using Object = UnityEngine.Object;
 
 namespace Presentation.Gameplay.Presenters
 {
-    /// <summary>
-    /// Главный презентер городского строителя.
-    /// Управляет логикой постройки, перемещением, UI.
-    /// </summary>
     public class CityBuilderPresenter : IStartable, IDisposable
     {
-        [Inject] private readonly Application.Services.EconomyService _economy;
+        [Inject] private readonly EconomyService _economy;
         [Inject] private readonly SaveLoadService _saveLoad;
-
         [Inject] private readonly ISubscriber<LoadCalledEvent> _loadCalledEvent;
         [Inject] private readonly ISubscriber<SaveCalledEvent> _saveCalledEvent;
         
         private readonly IPublisher<PlaceBuildingUseCaseDTO> _placeBuildingUseCase;
-
         private readonly IPublisher<MoveBuildingUseCaseDTO> _moveBuildingUseCase;
         private readonly OccupiedCellsService _occupiedCells;
 
@@ -40,31 +34,28 @@ namespace Presentation.Gameplay.Presenters
         private readonly ISubscriber<PointerHoverEvent> _pointerMoveSub;
         private readonly ISubscriber<BuildingPlacedEvent> _placedSub;
         private readonly ISubscriber<BuildingRemovedEvent> _removedSub;
-        
         private readonly IBuildingPrefabFactory _buildingFactory;
-
-        private readonly CompositeDisposable _disposables = new();
 
         private BuildingType _selectedType = BuildingType.House;
         private BuildingData _selectedBuilding;
         private GameObject _selectedVisual;
         private readonly Dictionary<GridPosition, GameObject> _visuals = new();
         
+        private readonly CompositeDisposable _disposables = new();
+
+        
         [Inject]
         public CityBuilderPresenter(
             PlaceBuildingUseCase placeUseCase,
             IPublisher<PlaceBuildingUseCaseDTO> placeBuildingUseCase,
             IPublisher<MoveBuildingUseCaseDTO> moveBuildingUseCase,
-           
             OccupiedCellsService occupiedCells,
-
             ISubscriber<PointerClickedEvent> pointerSub,
             ISubscriber<PointerHoverEvent> pointerMoveSub,
             ISubscriber<BuildingPlacedEvent> placedSub,
             ISubscriber<BuildingRemovedEvent> removedSub,
             IBuildingPrefabFactory buildingFactory,
             GameConf gameConf,
-
             GridView gridView,
             HudView hud,
             BuildingInfoPanelView infoPanel,

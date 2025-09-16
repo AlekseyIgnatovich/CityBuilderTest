@@ -24,8 +24,6 @@ public class GameplayInstaller : LifetimeScope
         builder.Register<IBuildingPrefabFactory, BuildingFactory>(Lifetime.Singleton);
         builder.Register<IGridRules, GridRulesAdapter>(Lifetime.Singleton);
 
-
-        // builder.Register<EconomyService>(Lifetime.Singleton);
         builder.Register<SaveLoadService>(Lifetime.Singleton);
         builder.Register<OccupiedCellsService>(Lifetime.Singleton);
 
@@ -41,7 +39,5 @@ public class GameplayInstaller : LifetimeScope
         
         builder.RegisterEntryPoint<EconomyService>(Lifetime.Singleton).As<EconomyService>();;
         builder.RegisterEntryPoint<CityBuilderPresenter>(Lifetime.Singleton);
-        
-        //builder.();
     }
 }

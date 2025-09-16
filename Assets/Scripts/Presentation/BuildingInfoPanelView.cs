@@ -26,10 +26,6 @@ namespace Presentation.Views
         {
             _panel.style.display = DisplayStyle.Flex;
             _levelLabel.text = $"Level: {data.Level}";
-
-            // _upgradeBtn.clicked = () => MessageBroker<>.Default.Publish(new BuildingUpgradedEvent(data));
-            // _moveBtn.clicked = () => MessageBroker.Default.Publish(new BuildingMovedRequestEvent(data)); // лучше событие
-            // _deleteBtn.clicked = () => MessageBroker.Default.Publish(new BuildingRemovedEvent(data.Position));
         }
 
         public void Hide() => _panel.style.display = DisplayStyle.None;
