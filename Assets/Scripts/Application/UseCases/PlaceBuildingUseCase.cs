@@ -1,5 +1,6 @@
-using System.Collections.Generic;
+using System.Linq;
 using Application.Events;
+using Application.Services;
 using ContractsInterfaces.DomainGameplay;
 using Cysharp.Threading.Tasks;
 using Domain.Gameplay.Models;
@@ -13,36 +14,42 @@ namespace UseCases.Gameplay
         private readonly IPublisher<BuildingPlacedEvent> _placedPublisher;
         private readonly IPublisher<InsufficientGoldEvent> _insufficientPublisher;
         private readonly IGridRules _gridRules;
+        private readonly GameConf _gameConf;
+        private readonly IPublisher<GoldUpdatedEvent> _goldPublisher;
         
-        private readonly Dictionary<BuildingType, Cost> _costs = new()
-        {
-            { BuildingType.House, new Cost(50) },
-            { BuildingType.Farm,  new Cost(40) },
-            { BuildingType.Mine,   new Cost(60) }
-        };
-
         public PlaceBuildingUseCase(
             IPublisher<BuildingPlacedEvent> placedPublisher,
             IPublisher<InsufficientGoldEvent> insufficientPublisher,
-            IGridRules gridRules)
+            IGridRules gridRules,
+            IPublisher<GoldUpdatedEvent> goldPublisher,
+            GameConf gameConf)
         {
             _placedPublisher = placedPublisher;
             _insufficientPublisher = insufficientPublisher;
             _gridRules = gridRules;
+            _goldPublisher = goldPublisher;
+            _gameConf = gameConf;
         }
 
         public async UniTask<bool> Execute(BuildingType type, GridPosition position, int currentGold)
         {
             if (!_gridRules.IsWithinBounds(position)) return false;
 
-            if (!_costs.TryGetValue(type, out var cost) || !cost.CanAfford(currentGold))
+            var building = _gameConf.buildings.FirstOrDefault(b=>b.BuildingType==type);
+            var cost = building.Levels[0].Cost;
+            if (!cost.CanAfford(currentGold))
             {
-                _insufficientPublisher.Publish(new InsufficientGoldEvent(cost?.Gold ?? 0, currentGold));
+                _insufficientPublisher.Publish(new InsufficientGoldEvent(cost.Gold, currentGold));
                 return false;
             }
 
-            var data = new BuildingData(type, 1, position);
-            _placedPublisher.Publish(new BuildingPlacedEvent(data));
+            //if (_economyService.TryBuy(cost.Gold))
+            {
+                // Создаём данные здания
+                var data = new BuildingData(type, level: 1, position);
+                _placedPublisher.Publish(new BuildingPlacedEvent(data, cost.Gold));
+            }
+
             return true;
         }
     }

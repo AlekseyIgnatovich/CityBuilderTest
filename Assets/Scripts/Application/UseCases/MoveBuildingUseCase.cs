@@ -25,7 +25,7 @@ namespace Application.UseCases
 
             _removePub.Publish(new BuildingRemovedEvent(data.Position));
             data.Position = newPosition;
-            _placePub.Publish(new BuildingPlacedEvent(data));
+            _placePub.Publish(new BuildingPlacedEvent(data, 0));
             return true;
         }
     }

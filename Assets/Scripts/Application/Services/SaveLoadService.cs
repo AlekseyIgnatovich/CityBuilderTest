@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using Application.Events;
 using MessagePipe;
 using UnityEngine;
+using VContainer;
 
 namespace Application.Services
 {
@@ -20,7 +21,7 @@ namespace Application.Services
     /// </summary>
     public class SaveLoadService
     {
-        private readonly EconomyService _economy;
+        [Inject] private readonly EconomyService _economy;
 
         private readonly IPublisher<SaveCompletedEvent> _saveCompletedPublisher;
         private readonly IPublisher<LoadCompletedEvent> _loadCompletedPublisher;
@@ -30,13 +31,11 @@ namespace Application.Services
         private const string SaveKey = "CityBuilderState";
 
         public SaveLoadService(
-            EconomyService economy,
             IPublisher<SaveCompletedEvent> saveCompletedPublisher,
             IPublisher<LoadCompletedEvent> loadCompletedPublisher,
             IPublisher<BuildingPlacedEvent> placedPublisher,
             IPublisher<BuildingRemovedEvent> removedPublisher)
         {
-            _economy = economy;
             _saveCompletedPublisher = saveCompletedPublisher;
             _loadCompletedPublisher = loadCompletedPublisher;
             _placedPublisher = placedPublisher;
@@ -83,11 +82,8 @@ namespace Application.Services
             // Воссоздаём здания
             foreach (var buildingData in state.Buildings)
             {
-                _placedPublisher.Publish(new BuildingPlacedEvent(buildingData));
+                _placedPublisher.Publish(new BuildingPlacedEvent(buildingData, 0));
             }
-
-            // Обновляем золото? (лучше отдельным событием, но пока просто присвоим)
-            // Если нужно — можно добавить GoldUpdatedEvent
 
             // Сигнализируем, что загрузка завершена
             _loadCompletedPublisher.Publish(new LoadCompletedEvent());

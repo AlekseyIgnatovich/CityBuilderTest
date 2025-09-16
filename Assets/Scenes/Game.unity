@@ -525,6 +525,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1557980384}
+  - component: {fileID: 1557980385}
   - component: {fileID: 1557980383}
   m_Layer: 0
   m_Name: GameplayRoot
@@ -565,6 +566,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1557980385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1557980382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f82a317def464aa1bf933ad515e16e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _useTimeScale: 1
 --- !u!1 &1920665862
 GameObject:
   m_ObjectHideFlags: 0

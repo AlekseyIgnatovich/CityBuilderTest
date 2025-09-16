@@ -4,12 +4,11 @@ using Application.Events;
 using Cysharp.Threading.Tasks;
 using MessagePipe;
 using R3;
+using VContainer;
+using VContainer.Unity;
 
 namespace Presentation.Views
 {
-    /// <summary>
-    /// Отображение HUD: золото, кнопки сохранения/загрузки.
-    /// </summary>
     public class HudView : MonoBehaviour
     {
         private Label _goldLabel;
@@ -17,23 +16,12 @@ namespace Presentation.Views
         private Button _loadBtn;
         [SerializeField] private UIDocument _root;
 
-        private readonly ISubscriber<GoldUpdatedEvent> _subscriber;
-        private readonly IPublisher<SaveCompletedEvent> _savePublisher;
-        private readonly IPublisher<LoadCompletedEvent> _loadPublisher;
+        [Inject] private readonly ISubscriber<GoldUpdatedEvent> _subscriber;
+        [Inject] private readonly IPublisher<SaveCompletedEvent> _savePublisher;
+        [Inject] private readonly IPublisher<LoadCompletedEvent> _loadPublisher;
 
-        public HudView(
-            ISubscriber<GoldUpdatedEvent> subscriber,
-            IPublisher<SaveCompletedEvent> savePublisher,
-            IPublisher<LoadCompletedEvent> loadPublisher)
+        public void Start()
         {
-            _subscriber = subscriber;
-            _savePublisher = savePublisher;
-            _loadPublisher = loadPublisher;
-        }
-
-        public void Initialize()
-        {
-
             // Найти корневой VisualElement (он один, без имени, но с нужным layout)
             var container = _root.rootVisualElement.Q<VisualElement>(); // первый <ui:VisualElement>
 
@@ -52,7 +40,6 @@ namespace Presentation.Views
             if (_saveBtn == null) Debug.LogError("Не найден save-btn");
             if (_loadBtn == null) Debug.LogError("Не найден load-btn");
 
-            // ✅ Правильно: используем инжектированные паблишеры
             _saveBtn.clicked += () => _savePublisher.Publish(new SaveCompletedEvent());
             _loadBtn.clicked += () => _loadPublisher.Publish(new LoadCompletedEvent());
 
@@ -61,12 +48,10 @@ namespace Presentation.Views
             _subscriber.Subscribe(e => UpdateGold(e.NewAmount));
         }
 
-        /// <summary>
-        /// Обновляет отображение золота.
-        /// </summary>
-        /// <param name="newAmount">Новое количество золота.</param>
         public void UpdateGold(int newAmount)
         {
+            Debug.LogError($"-----UpdateGold--{newAmount}");
+            
             _goldLabel.text = $"Gold: {newAmount}";
         }
     }

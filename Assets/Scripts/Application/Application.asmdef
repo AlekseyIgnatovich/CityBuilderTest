@@ -5,7 +5,8 @@
         "Unsoorted",
         "UniTask",
         "MessagePipe",
-        "Domain"
+        "Domain",
+        "VContainer"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

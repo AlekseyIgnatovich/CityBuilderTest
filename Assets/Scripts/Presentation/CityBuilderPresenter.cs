@@ -26,10 +26,11 @@ namespace Presentation.Gameplay.Presenters
     /// </summary>
     public class CityBuilderPresenter : IStartable, IDisposable
     {
+        [Inject] private readonly Application.Services.EconomyService _economy;
+        [Inject] private readonly SaveLoadService _saveLoad;
+
         private readonly PlaceBuildingUseCase _placeUseCase;
         private readonly MoveBuildingUseCase _moveBuildingUseCase;
-        private readonly EconomyService _economy;
-        private readonly SaveLoadService _saveLoad;
         private readonly OccupiedCellsService _occupiedCells;
 
         private readonly ISubscriber<PointerClickedEvent> _pointerSub;
@@ -37,12 +38,6 @@ namespace Presentation.Gameplay.Presenters
         private readonly ISubscriber<BuildingPlacedEvent> _placedSub;
         private readonly ISubscriber<BuildingRemovedEvent> _removedSub;
 
-        private readonly GridView _gridView;
-        private readonly HudView _hud;
-        private readonly BuildingInfoPanelView _infoPanel;
-
-        private readonly IGridRules _gridRules;
-        private readonly GameConf _gameConf;
         private readonly IBuildingPrefabFactory _buildingFactory;
 
         private readonly CompositeDisposable _disposables = new();
@@ -56,13 +51,11 @@ namespace Presentation.Gameplay.Presenters
         public CityBuilderPresenter(
             PlaceBuildingUseCase placeUseCase,
             MoveBuildingUseCase moveBuildingUseCase,
-            EconomyService economy,
-            SaveLoadService saveLoad,
+           
             OccupiedCellsService occupiedCells,
 
             ISubscriber<PointerClickedEvent> pointerSub,
             ISubscriber<PointerHoverEvent> pointerMoveSub,
-            //ISubscriber<PointerHoverEvent> pointerHoverSub,
             ISubscriber<BuildingPlacedEvent> placedSub,
             ISubscriber<BuildingRemovedEvent> removedSub,
             IBuildingPrefabFactory buildingFactory,
@@ -75,23 +68,15 @@ namespace Presentation.Gameplay.Presenters
         {
             _placeUseCase = placeUseCase;
             _moveBuildingUseCase = moveBuildingUseCase;
-            _economy = economy;
-            _saveLoad = saveLoad;
+
             _occupiedCells = occupiedCells;
 
             _pointerSub = pointerSub;
             _pointerMoveSub = pointerMoveSub;
-            //_pointerHoverSub = pointerHoverSub;
             _placedSub = placedSub;
             _removedSub = removedSub;
 
             _buildingFactory = buildingFactory;
-            _gameConf =  gameConf;
-
-            _gridView = gridView;
-            _hud = hud;
-            _infoPanel = infoPanel;
-            _gridRules = gridRules;
         }
         
         public void Start()
@@ -101,15 +86,6 @@ namespace Presentation.Gameplay.Presenters
             _placedSub.Subscribe(OnBuildingPlaced).AddTo(_disposables);
             _removedSub.Subscribe(OnBuildingRemoved).AddTo(_disposables);
 
-            // Автосейв
-            // UniTask.Delay(TimeSpan.FromSeconds(10))
-            //         .Repeat(async () =>
-            //         {
-            //             await _saveLoad.Save();
-            //         }, this.GetCancellationTokenOnDestroy())
-            //         .AddTo(_disposables);
-
-            // Загрузка состояния
             _ = LoadStateAsync();
         }
 

@@ -1,10 +1,14 @@
+using System;
+using UnityEngine;
+
 namespace Domain.Models
 {
+    [Serializable]
     public class Cost
     {
-        public int Gold { get; }
+        [SerializeField] private int _gold;
 
-        public Cost(int gold) => Gold = gold;
+        public int Gold => _gold;
 
         public bool CanAfford(int currentGold) => currentGold >= Gold;
     }

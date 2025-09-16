@@ -19,14 +19,14 @@ namespace Infrastructure.Adapters
 
         public GameObject Create(BuildingType type, Vector3 position)
         {
-            var prefab = _conf.buildings.FirstOrDefault(b=>b.buildingType == type);
+            var prefab = _conf.buildings.FirstOrDefault(b=>b.BuildingType == type);
             if (prefab == null)
             {
                 Debug.LogError($"Префаб для {type} не назначен!");
                 return null;
             }
 
-            return GameObject.Instantiate(prefab.prefab, position, Quaternion.identity, _container);
+            return GameObject.Instantiate(prefab.Prefab, position, Quaternion.identity, _container);
         }
     }
     

@@ -24,12 +24,10 @@ public class GameplayInstaller : LifetimeScope
         builder.Register<IBuildingPrefabFactory, BuildingFactory>(Lifetime.Singleton);
         builder.Register<IGridRules, GridRulesAdapter>(Lifetime.Singleton);
 
-        builder.Register<PlaceBuildingUseCase>(Lifetime.Singleton);
-        builder.Register<UpgradeBuildingUseCase>(Lifetime.Singleton);
-        builder.Register<MoveBuildingUseCase>(Lifetime.Singleton);
-        builder.Register<RemoveBuildingUseCase>(Lifetime.Singleton);
+        
+      
 
-        builder.Register<EconomyService>(Lifetime.Singleton);
+        // builder.Register<EconomyService>(Lifetime.Singleton);
         builder.Register<SaveLoadService>(Lifetime.Singleton);
         builder.Register<OccupiedCellsService>(Lifetime.Singleton);
 
@@ -38,6 +36,18 @@ public class GameplayInstaller : LifetimeScope
         builder.RegisterComponentInHierarchy<BuildingInfoPanelView>();
         builder.RegisterComponentInHierarchy<InputSystemAdapter>();
         
+
+        
+        builder.Register<PlaceBuildingUseCase>(Lifetime.Singleton);
+        builder.Register<UpgradeBuildingUseCase>(Lifetime.Singleton);
+        builder.Register<MoveBuildingUseCase>(Lifetime.Singleton);
+        builder.Register<RemoveBuildingUseCase>(Lifetime.Singleton);
+        
+        
+        
+        builder.RegisterEntryPoint<EconomyService>(Lifetime.Singleton).As<EconomyService>();;
         builder.RegisterEntryPoint<CityBuilderPresenter>(Lifetime.Singleton);
+        
+        //builder.();
     }
 }

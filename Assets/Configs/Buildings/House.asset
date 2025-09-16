@@ -12,5 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2f876bfe52e74481ba4079ff13d3278, type: 3}
   m_Name: House
   m_EditorClassIdentifier: 
-  buildingType: 0
-  prefab: {fileID: 3074067096341568676, guid: 45c0dcea8955444e7bd7019575cd8ed6, type: 3}
+  BuildingType: 0
+  Prefab: {fileID: 3074067096341568676, guid: 45c0dcea8955444e7bd7019575cd8ed6, type: 3}
+  Levels:
+  - {fileID: 11400000, guid: 74bc25c73d7b54d3fa6578958e8341b9, type: 2}
+  - {fileID: 11400000, guid: bef6da788ffd5406a9adf44ab2627c96, type: 2}
