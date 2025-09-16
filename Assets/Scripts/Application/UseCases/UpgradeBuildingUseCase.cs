@@ -34,6 +34,8 @@ namespace Application.UseCases
             data.Level++;
             _upgradedPub.Publish(new BuildingUpgradedEvent(data));
             return true;*/
+           
+           return true;
         }
     }
 }

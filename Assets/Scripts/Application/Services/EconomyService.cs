@@ -45,8 +45,6 @@ namespace Application.Services
             _gold = 100;
             _goldPub.Publish(new GoldUpdatedEvent(_gold));
 
-            Debug.LogError($"Initialize Gold: {_gold}");
-            
             _spendGoldSub.Subscribe(e => { }).AddTo(_disposables);
             _placedSub.Subscribe(PlaceBuilding).AddTo(_disposables);
             _removedSub.Subscribe(e => _buildings.RemoveAll(b => b.Position == e.Position)).AddTo(_disposables);

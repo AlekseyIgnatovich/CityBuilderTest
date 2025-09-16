@@ -14,7 +14,6 @@ using Domain.Gameplay.Models;
 using System.Collections.Generic;
 using System.Linq;
 using Domain.Models;
-using Domain.Rules;
 using Infrastructure.Adapters;
 using Object = UnityEngine.Object;
 
@@ -32,7 +31,6 @@ namespace Presentation.Gameplay.Presenters
         [Inject] private readonly ISubscriber<LoadCalledEvent> _loadCalledEvent;
         [Inject] private readonly ISubscriber<SaveCalledEvent> _saveCalledEvent;
         
-        //private readonly PlaceBuildingUseCase _placeUseCase;
         private readonly IPublisher<PlaceBuildingUseCaseDTO> _placeBuildingUseCase;
 
         private readonly IPublisher<MoveBuildingUseCaseDTO> _moveBuildingUseCase;
@@ -100,14 +98,6 @@ namespace Presentation.Gameplay.Presenters
 
         private void LoadState(LoadCalledEvent e)
         {
-            Debug.LogError($"LoadState: ");
-
-            // foreach (var item in _visuals)
-            // {
-            //     GameObject.Destroy(item.Value);
-            // }
-            // _visuals.Clear();
-            
             _saveLoad.Load();
 
             // Восстановление занятых клеток
@@ -125,12 +115,6 @@ namespace Presentation.Gameplay.Presenters
         private async UniTask SaveStateAsync(SaveCalledEvent e)
         {
             await _saveLoad.Save();
-
-            // // Восстановление занятых клеток
-            // foreach (var building in _economy.GetBuildings())
-            // {
-            //     _occupiedCells.OccupiedCells.Add(building.Position);
-            // }
         }
 
         private void OnPointerMoved(PointerHoverEvent e)
@@ -175,25 +159,13 @@ namespace Presentation.Gameplay.Presenters
         
         private void EnterMoveMode(BuildingData data, GameObject visual)
         {
-            //_selectedBuildingData = data;
             _selectedVisual = visual;
             _selectedBuilding = data;
-            Debug.LogError($"Enter move mode: {data.Type} at {data.Position}");
         }
 
-        private void ExitMoveMode()
-        {
-            _selectedVisual = null;
-            _selectedBuilding = null;
-        }
-        
         private void OnBuildingPlaced(BuildingPlacedEvent e)
         {
-            Debug.LogError($"OnBuildingPlaced: {e.Data.Type}");
             var buildsing = _buildingFactory.Create(e.Data.Type, new Vector3(e.Data.Position.X, e.Data.Position.Y));
-            Debug.LogError($"Штыефешфеув!!Ж {buildsing}!");
-            //var worldPos = _gridView.CellToWorld(e.Data.Position);
-            //var go = _prefabFactory.Create(e.Data.Type, worldPos);
             _visuals[e.Data.Position] = buildsing;
             
             _occupiedCells.OccupiedCells.Add(e.Data.Position);

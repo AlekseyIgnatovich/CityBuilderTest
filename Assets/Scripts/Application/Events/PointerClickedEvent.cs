@@ -1,4 +1,3 @@
-
 using Domain.Gameplay.Models;
 using UnityEngine;
 

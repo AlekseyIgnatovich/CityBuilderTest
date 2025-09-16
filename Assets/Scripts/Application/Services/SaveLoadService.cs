@@ -43,9 +43,6 @@ namespace Application.Services
             _removedPublisher = removedPublisher;
         }
 
-        /// <summary>
-        /// Асинхронное сохранение текущего состояния.
-        /// </summary>
         public async UniTask Save()
         {
             var state = new GameState
@@ -58,13 +55,9 @@ namespace Application.Services
             PlayerPrefs.SetString(SaveKey, json);
             PlayerPrefs.Save();
 
-            // Только событие о завершении сохранения
             _saveCompletedPublisher.Publish(new SaveCompletedEvent());
         }
 
-        /// <summary>
-        /// Асинхронная загрузка состояния.
-        /// </summary>
         public void Load()
         {
             if (!PlayerPrefs.HasKey(SaveKey)) return;
@@ -74,20 +67,17 @@ namespace Application.Services
 
             if (state == null) return;
 
-            // Удаляем все текущие здания через события
             var buildings = _economy.GetBuildings().ToArray();
             foreach (var building in buildings)
             {
                 _removedPublisher.Publish(new BuildingRemovedEvent(building.Position));
             }
 
-            // Воссоздаём здания
             foreach (var buildingData in state.Buildings)
             {
                 _placedPublisher.Publish(new BuildingPlacedEvent(buildingData, 0));
             }
 
-            // Сигнализируем, что загрузка завершена
             _loadCompletedPublisher.Publish(new LoadCompletedEvent());
         }
     }
