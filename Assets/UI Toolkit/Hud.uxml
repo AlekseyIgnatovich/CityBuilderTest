@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="VisualElement" style="flex-grow: 1; align-self: flex-start; align-items: flex-start; justify-content: space-evenly; flex-direction: row-reverse; align-content: center; flex-wrap: nowrap; max-width: none; max-height: 10%;">
+        <ui:Label text="Gold: 100" name="gold-label" style="color: rgb(255, 0, 0); -unity-font-style: bold; -unity-text-outline-width: 0; -unity-text-outline-color: rgb(0, 0, 0);" />
+        <ui:Button text="Save" name="save-btn" style="text-overflow: ellipsis; white-space: normal; -unity-text-align: lower-left;" />
+        <ui:Button text="Load&#10;" name="load-btn" style="text-overflow: ellipsis; white-space: normal; -unity-text-align: lower-left;" />
+    </ui:VisualElement>
+</ui:UXML>
