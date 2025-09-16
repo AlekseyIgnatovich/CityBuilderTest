@@ -11,8 +11,7 @@ namespace Presentation.Views
     public class GridView : MonoBehaviour, IStartable
     {
         [SerializeField, Required] private GameObject _cellPrefab;
-
-        [SerializeField, Min(1)] private float _cellSize = 1f;
+        [SerializeField] private float _cellSize = 1f;
 
         private Transform _gridContainer;
         private CellView[,] _cells;
@@ -41,13 +40,12 @@ namespace Presentation.Views
 
         private void OnHoweredCell(PointerHoverEvent e)
         {
-//            Debug.LogError("OnPointerClicked");
             if (_hoveredCell != null)
             {
                 _hoveredCell.DefaultColor();
             }
             
-            _hoveredCell = _cells[e.Position.Value.X, e.Position.Value.Y];
+            _hoveredCell = _cells[e.GridPosition.Value.X, e.GridPosition.Value.Y];
             _hoveredCell.Highlight();
         }
         

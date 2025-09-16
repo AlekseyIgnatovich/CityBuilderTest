@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: House
   m_EditorClassIdentifier: 
   buildingType: 0
-  prefab: {fileID: 0}
+  prefab: {fileID: 3074067096341568676, guid: 45c0dcea8955444e7bd7019575cd8ed6, type: 3}

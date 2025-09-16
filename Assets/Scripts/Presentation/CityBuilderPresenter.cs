@@ -1,5 +1,3 @@
-// Assets/Scripts/Presentation/Gameplay/Presenters/CityBuilderPresenter.cs
-
 using System;
 using UnityEngine;
 using VContainer;
@@ -14,9 +12,10 @@ using Presentation.Views;
 using ContractsInterfaces.DomainGameplay;
 using Domain.Gameplay.Models;
 using System.Collections.Generic;
+using System.Linq;
+using Application.UseCases;
 using Domain.Models;
 using Infrastructure.Adapters;
-using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace Presentation.Gameplay.Presenters
@@ -28,10 +27,12 @@ namespace Presentation.Gameplay.Presenters
     public class CityBuilderPresenter : IStartable, IDisposable
     {
         private readonly PlaceBuildingUseCase _placeUseCase;
+        private readonly MoveBuildingUseCase _moveBuildingUseCase;
         private readonly EconomyService _economy;
         private readonly SaveLoadService _saveLoad;
 
         private readonly ISubscriber<PointerClickedEvent> _pointerSub;
+        private readonly ISubscriber<PointerHoverEvent> _pointerMoveSub;
         private readonly ISubscriber<BuildingPlacedEvent> _placedSub;
         private readonly ISubscriber<BuildingRemovedEvent> _removedSub;
 
@@ -47,16 +48,19 @@ namespace Presentation.Gameplay.Presenters
 
         private BuildingType _selectedType = BuildingType.House;
         private BuildingData _selectedBuilding;
+        private GameObject _selectedVisual;
         private readonly HashSet<GridPosition> _occupiedCells = new();
         private readonly Dictionary<GridPosition, GameObject> _visuals = new();
 
         [Inject]
         public CityBuilderPresenter(
             PlaceBuildingUseCase placeUseCase,
+            MoveBuildingUseCase moveBuildingUseCase,
             EconomyService economy,
             SaveLoadService saveLoad,
 
             ISubscriber<PointerClickedEvent> pointerSub,
+            ISubscriber<PointerHoverEvent> pointerMoveSub,
             //ISubscriber<PointerHoverEvent> pointerHoverSub,
             ISubscriber<BuildingPlacedEvent> placedSub,
             ISubscriber<BuildingRemovedEvent> removedSub,
@@ -69,10 +73,12 @@ namespace Presentation.Gameplay.Presenters
             IGridRules gridRules)
         {
             _placeUseCase = placeUseCase;
+            _moveBuildingUseCase = moveBuildingUseCase;
             _economy = economy;
             _saveLoad = saveLoad;
 
             _pointerSub = pointerSub;
+            _pointerMoveSub = pointerMoveSub;
             //_pointerHoverSub = pointerHoverSub;
             _placedSub = placedSub;
             _removedSub = removedSub;
@@ -91,27 +97,21 @@ namespace Presentation.Gameplay.Presenters
         
         public void Start()
         {
-            // Инициализация UI
-            // var uiDocument = Object.FindObjectOfType<UIDocument>();
-            // if (uiDocument != null)
-            // {
-            //     _hud.Initialize(uiDocument.rootVisualElement);
-            //     _infoPanel.Initialize(uiDocument.rootVisualElement);
-            // }
-
-            // Подписки на события
-            SubscribeToEvents();
+            _pointerSub.Subscribe(OnPointerClicked).AddTo(_disposables);
+            _pointerMoveSub.Subscribe(OnPointerMoved);
+            _placedSub.Subscribe(OnBuildingPlaced).AddTo(_disposables);
+            _removedSub.Subscribe(OnBuildingRemoved).AddTo(_disposables);
 
             // Автосейв
-            /*UniTask.Delay(TimeSpan.FromSeconds(10))
-                    .Repeat(async () =>
-                    {
-                        await _saveLoad.Save();
-                    }, this.GetCancellationTokenOnDestroy())
-                    .AddTo(_disposables);*/
+            // UniTask.Delay(TimeSpan.FromSeconds(10))
+            //         .Repeat(async () =>
+            //         {
+            //             await _saveLoad.Save();
+            //         }, this.GetCancellationTokenOnDestroy())
+            //         .AddTo(_disposables);
 
             // Загрузка состояния
-            _ = LoadStateAsync(); // fire-and-forget
+            _ = LoadStateAsync();
         }
 
         private async UniTask LoadStateAsync()
@@ -125,42 +125,69 @@ namespace Presentation.Gameplay.Presenters
             }
         }
 
-        private void SubscribeToEvents()
+        private void OnPointerMoved(PointerHoverEvent e)
         {
-            // Клик по карте
-            Debug.LogError("=====SubscribeToEvents");
-            _pointerSub.Subscribe(OnPointerClicked).AddTo(_disposables);
-            
-          
-
-            // Постройка здания
-            _placedSub.Subscribe(OnBuildingPlaced).AddTo(_disposables);
-
-            // Удаление здания
-            _removedSub.Subscribe(OnBuildingRemoved).AddTo(_disposables);
+            if (_selectedBuilding != null)
+            {
+                _selectedVisual.transform.position = new Vector3(e.MousePosition.Value.x, e.MousePosition.Value.y, _selectedVisual.transform.position.z);
+            }
         }
-
+        
         private void OnPointerClicked(PointerClickedEvent e)
         {
-            
             if (!e.Position.HasValue) return;
 
             var position = e.Position.Value;
-
+            if (_selectedBuilding == null && _visuals.ContainsKey(position) && !e.up)
+            {
+                var data = _economy.GetBuildings().FirstOrDefault(b => b.Position == position);
+                EnterMoveMode(data, _visuals[position]);
+                return;
+            }
+            
             // Режим перемещения
             if (_selectedBuilding != null)
             {
-                // TODO: Реализовать MoveBuildingUseCase
-                Debug.Log($"Move building to {position}");
-                _selectedBuilding = null;
-                _infoPanel.Hide();
+                if (e.up)
+                {
+                    Debug.LogError($"+++++++++++++++Move building to {position}");
+                    _moveBuildingUseCase.Execute(_selectedBuilding, position, _occupiedCells);
+                    _selectedBuilding = null;
+                    
+//                _infoPanel.Hide();
+                }
+                else
+                {
+
+                }
+
                 return;
             }
 
             // Обычная постройка
-            _ = _placeUseCase.Execute(_selectedType, position, _economy.GetGold());
+            if(!e.up)
+                _ = _placeUseCase.Execute(_selectedType, position, _economy.GetGold());
+        }
+        
+        private void EnterMoveMode(BuildingData data, GameObject visual)
+        {
+            //_selectedBuildingData = data;
+            _selectedVisual = visual;
+            _selectedBuilding = data;
+            Debug.LogError($"Enter move mode: {data.Type} at {data.Position}");
         }
 
+        private void ExitMoveMode()
+        {
+            _selectedVisual = null;
+            _selectedBuilding = null;
+            // _selectedBuildingData = null;
+            // _selectedVisual = null;
+            // _ghostView.Hide();
+            Debug.LogError("Exit move mode");
+        }
+        
+        
         private void OnBuildingPlaced(BuildingPlacedEvent e)
         {
             Debug.LogError($"OnBuildingPlaced: {e.Data.Type}");
@@ -175,7 +202,6 @@ namespace Presentation.Gameplay.Presenters
 
         private void OnBuildingRemoved(BuildingRemovedEvent e)
         {
-            
             if (_visuals.TryGetValue(e.Position, out var go))
             {
                 Object.Destroy(go);
@@ -183,26 +209,6 @@ namespace Presentation.Gameplay.Presenters
             }
             
             _occupiedCells.Remove(e.Position);
-        }
-
-        // Вызывается каждый кадр через R3
-        private void UpdateCursorHighlight()
-        {
-            /*var mousePos = Mouse.current.position.ReadValue();
-            var worldPos = Camera.main.ScreenToWorldPoint(mousePos);
-            var cellPos = _gridView.WorldToCell(worldPos);
-
-            if (!cellPos.HasValue)
-            {
-                _gridView.HideHighlight();
-                return;
-            }
-
-            bool isValid = !_occupiedCells.Contains(cellPos.Value) &&
-                           _gridRules.IsWithinBounds(cellPos.Value);
-
-            _gridView.ShowHighlight();
-            _gridView.UpdateHighlight(worldPos, isValid);*/
         }
 
         public void Dispose()

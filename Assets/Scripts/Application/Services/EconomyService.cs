@@ -7,6 +7,7 @@ using Application.Events;
 using MessagePipe;
 using Domain.Models;
 using Domain.Rules;
+using UnityEngine;
 
 namespace Application.Services
 {
@@ -37,7 +38,11 @@ namespace Application.Services
 
         private void Subscribe()
         {
-            _placedSub.Subscribe(e => _buildings.Add(e.Data));//.di.AddToDisposer();
+            _placedSub.Subscribe(e =>
+            {
+                Debug.LogError("Add building to state");
+                _buildings.Add(e.Data);
+            });//.di.AddToDisposer();
             _removedSub.Subscribe(e => _buildings.RemoveAll(b => b.Position == e.Position));//.AddToDisposer();
             _upgradedSub.Subscribe(e => { }); //.AddToDisposer(); // already modified in data
         }
